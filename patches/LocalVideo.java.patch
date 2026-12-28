@@ -1,0 +1,20 @@
+diff --git a/src/com/android/gallery3d/data/LocalVideo.java b/src/com/android/gallery3d/data/LocalVideo.java
+index 787e7f077..639034cb2 100755
+--- a/src/com/android/gallery3d/data/LocalVideo.java
++++ b/src/com/android/gallery3d/data/LocalVideo.java
+@@ -118,10 +118,13 @@ public class LocalVideo extends LocalMediaItem {
+     private void parseResolution(String resolution) {
+         if (resolution == null) return;
+         int m = resolution.indexOf('x');
++        if (m == -1) {
++         m = resolution.indexOf('\u00d7');
++        }
+         if (m == -1) return;
+         try {
+-            int w = Integer.parseInt(resolution.substring(0, m));
+-            int h = Integer.parseInt(resolution.substring(m + 1));
++            int w = Integer.parseInt(resolution.substring(0, m).trim());
++            int h = Integer.parseInt(resolution.substring(m + 1).trim());
+             width = w;
+             height = h;
+         } catch (Throwable t) {

@@ -1,0 +1,77 @@
+diff --git a/media/libstagefright/MediaCodecSource.cpp b/media/libstagefright/MediaCodecSource.cpp
+index 8801f9020b..fabe7d854a 100644
+--- a/media/libstagefright/MediaCodecSource.cpp
++++ b/media/libstagefright/MediaCodecSource.cpp
+@@ -729,14 +729,65 @@ status_t MediaCodecSource::feedEncoderInputBuffers() {
+                 break;
+             }
+ 
+-            size = mbuf->size();
+-            ALOGW("feedEncoderInputBuffers: mbuf->size()=%zu inbuf->capacity()=%zu",
+-                  size, inbuf->capacity());
+-            if (size > inbuf->capacity()) {
+-                ALOGW("mbuf size exceeds encoder input capacity, clamping");
+-                size = inbuf->capacity();
++            bool repacked = false;
++            if (mIsVideo) {
++                sp<AMessage> inFmt;
++                int32_t w = 0, h = 0;
++                if (mEncoder->getInputFormat(&inFmt) == OK && inFmt != nullptr &&
++                    inFmt->findInt32("width", &w) && inFmt->findInt32("height", &h) &&
++                    w > 0 && h > 0) {
++                    const size_t width = static_cast<size_t>(w);
++                const size_t height = static_cast<size_t>(h);
++                const size_t uvHeight = height / 2;
++
++                // Source layout from mm-camera Venus alignment (1920x1088, 768x480)
++                const size_t srcStride = (width + 127) & ~static_cast<size_t>(127);
++                const size_t srcSlice = (height + 31) & ~static_cast<size_t>(31);
++
++                // Target layout: encoder reads UV at width * height (unpadded)
++                const size_t dstStride = width;
++                const size_t dstSlice = height;
++
++                const size_t srcUvOff = srcStride * srcSlice;
++                const size_t dstUvOff = dstStride * dstSlice;
++                const size_t srcNeeded = srcUvOff + srcStride * uvHeight;
++                const size_t dstNeeded = dstUvOff + dstStride * uvHeight;
++
++                if ((srcStride != dstStride || srcSlice != dstSlice) &&
++                    srcNeeded <= mbuf->size() &&
++                    dstNeeded <= inbuf->capacity()) {
++                    const uint8_t *src = static_cast<const uint8_t *>(mbuf->data());
++                uint8_t *dst = inbuf->data();
++
++                if (srcStride == dstStride) {
++                    memcpy(dst, src, srcStride * height);
++                    memcpy(dst + dstUvOff, src + srcUvOff, srcStride * uvHeight);
++                } else {
++                    for (size_t r = 0; r < height; ++r) {
++                        memcpy(dst + r * dstStride, src + r * srcStride, dstStride);
++                    }
++                    for (size_t r = 0; r < uvHeight; ++r) {
++                        memcpy(dst + dstUvOff + r * dstStride,
++                               src + srcUvOff + r * srcStride, dstStride);
++                    }
++                }
++                size = dstNeeded;
++                repacked = true;
++                    }
++                    }
++            }
++
++            if (!repacked) {
++                size = mbuf->size();
++                if (size > inbuf->capacity()) {
++                    ALOGV("mbuf size (%zu) exceeds encoder input capacity (%zu), clamping",
++                          size, inbuf->capacity());
++                    size = inbuf->capacity();
++                }
++                memcpy(inbuf->data(), mbuf->data(), size);
+             }
+-            memcpy(inbuf->data(), mbuf->data(), size);
++
++
+ 
+             if (mIsVideo) {
+                 // video encoder will release MediaBuffer when done
