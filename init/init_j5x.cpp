@@ -115,14 +115,15 @@ void set_dsds_properties()
 	android::init::property_set("ro.multisim.simslotcount", "2");
 	android::init::property_set("ro.telephony.ril.config", "simactivation");
 	android::init::property_set("persist.radio.multisim.config", "dsds");
-	android::init::property_set("rild.libpath2", "/system/lib/libsec-ril-dsds.so");
+	android::init::property_set("rild.libpath2", "/vendor/lib/libsec-ril-dsds.so");
 	android::init::property_set("ro.multisim.audio_follow_default_sim", "false");
 }
 
 void set_gsm_properties()
 {
 	android::init::property_set("telephony.lteOnCdmaDevice", "0");
-	android::init::property_set("ro.telephony.default_network", "9");
+	android::init::property_set("telephony.lteOnGsmDevice", "0");
+	android::init::property_set("ro.telephony.default_network", "0");
 }
 
 void set_lte_properties()

@@ -5,7 +5,8 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
 
 # Screen
 PRODUCT_PROPERTY_OVERRIDES += \
-	ro.sf.lcd_density=320
+	ro.sf.lcd_density=320 \
+	ro.opengles.version=196608
 
 # Volume
 PRODUCT_PROPERTY_OVERRIDES += \
