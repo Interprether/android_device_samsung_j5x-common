@@ -1,0 +1,36 @@
+diff --git a/apexer/apexer.py b/apexer/apexer.py
+index f698c8c8..68f61b1e 100644
+--- a/apexer/apexer.py
++++ b/apexer/apexer.py
+@@ -183,8 +183,10 @@ def FindBinaryPath(binary):
+ 
+ 
+ def RunCommand(cmd, verbose=False, env=None):
+-  env = env or {}
+-  env.update(os.environ.copy())
++  command_env = os.environ.copy()
++  if env:
++    command_env.update(env)
++  env = command_env
+ 
+   cmd[0] = FindBinaryPath(cmd[0])
+ 
+@@ -499,7 +501,17 @@ def CreateApex(args, work_dir):
+     cmd.extend(['-E', 'hash_seed=' + uu])
+     cmd.append(img_file)
+     cmd.append(str(size_in_mb) + 'M')
+-    RunCommand(cmd, args.verbose, {'E2FSPROGS_FAKE_TIME': '1'})
++
++    # Use Android's ext4 configuration instead of the host configuration.
++    mke2fs_env = {
++        'E2FSPROGS_FAKE_TIME': '1',
++        'MKE2FS_CONFIG': os.path.join(
++            os.environ.get('ANDROID_BUILD_TOP', os.getcwd()),
++            'system/extras/ext4_utils/mke2fs.conf'
++        )
++    }
++
++    RunCommand(cmd, args.verbose, mke2fs_env)
+ 
+     # Compile the file context into the binary form
+     compiled_file_contexts = os.path.join(work_dir, 'file_contexts.bin')

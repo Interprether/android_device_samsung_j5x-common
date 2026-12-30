@@ -1,0 +1,41 @@
+diff --git a/src/com/android/networkstack/netlink/TcpSocketTracker.java b/src/com/android/networkstack/netlink/TcpSocketTracker.java
+index ef33f13a1..678d373a4 100644
+--- a/src/com/android/networkstack/netlink/TcpSocketTracker.java
++++ b/src/com/android/networkstack/netlink/TcpSocketTracker.java
+@@ -294,23 +294,29 @@ public class TcpSocketTracker {
+     SocketInfo parseSockInfo(@NonNull final ByteBuffer bytes, final int family,
+             final int nlmsgLen, final long time) {
+         final int remainingDataSize = bytes.position() + nlmsgLen - SOCKDIAG_MSG_HEADER_SIZE;
++        final int endPos = Math.min(remainingDataSize, bytes.limit());
+         TcpInfo tcpInfo = null;
+         int mark = SocketInfo.INIT_MARK_VALUE;
+         // Get a tcp_info.
+-        while (bytes.position() < remainingDataSize) {
++        while (bytes.position() + RoutingAttribute.HEADER_LENGTH <= endPos) {
++            final int attrStart = bytes.position();
+             final RoutingAttribute rtattr =
+                     new RoutingAttribute(bytes.getShort(), bytes.getShort());
++            final int rtaLen = rtattr.rtaLen & 0xffff;
++            if (rtaLen < RoutingAttribute.HEADER_LENGTH || attrStart + rtaLen > endPos) {
++                break;
++            }
+             final short dataLen = rtattr.getDataLength();
+             if (rtattr.rtaType == RoutingAttribute.INET_DIAG_INFO) {
+                 tcpInfo = TcpInfo.parse(bytes, dataLen);
+-            } else if (rtattr.rtaType == RoutingAttribute.INET_DIAG_MARK) {
++            } else if (rtattr.rtaType == RoutingAttribute.INET_DIAG_MARK
++                    && dataLen == Integer.BYTES) {
+                 mark = bytes.getInt();
+-            } else {
+-                // Data provided by kernel will include both valid data and padding data. The data
+-                // len provided from kernel indicates the valid data size. Readers must deduce the
+-                // alignment by themselves.
+-                skipRemainingAttributesBytesAligned(bytes, dataLen);
+             }
++            bytes.position(Math.min(attrStart + NetlinkConstants.alignedLengthOf(rtaLen), endPos));
++        }
++        if (bytes.position() < endPos) {
++            bytes.position(endPos);
+         }
+         final SocketInfo info = new SocketInfo(tcpInfo, family, mark, time);
+         log("parseSockInfo, " + info);

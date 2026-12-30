@@ -1,0 +1,13 @@
+diff --git a/power-8916.c b/power-8916.c
+index 9d37b83..7cda511 100644
+--- a/power-8916.c
++++ b/power-8916.c
+@@ -225,7 +225,7 @@ static int process_activity_launch_hint(void* data) {
+         launch_handle = interaction_with_handle(launch_handle, kMaxLaunchDuration,
+                                                 ARRAY_SIZE(resources_launch), resources_launch);
+         if (!CHECK_HANDLE(launch_handle)) {
+-            ALOGE("Failed to perform launch boost");
++            ALOGD("Failed to perform launch boost");
+             return HINT_NONE;
+         }
+         launch_mode = 1;
