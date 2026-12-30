@@ -1,0 +1,13 @@
+diff --git a/cryptfshw/1.0/Types.h b/cryptfshw/1.0/Types.h
+index 604afd4..40b8cf6 100644
+--- a/cryptfshw/1.0/Types.h
++++ b/cryptfshw/1.0/Types.h
+@@ -28,7 +28,7 @@ constexpr auto MAX_PASSWORD_LEN = 32;
+ constexpr auto QTI_ICE_STORAGE_UFS = 1;
+ constexpr auto QTI_ICE_STORAGE_SDCC = 2;
+ 
+-constexpr auto CRYPTFS_HW_UP_CHECK_COUNT = 10;
++constexpr auto CRYPTFS_HW_UP_CHECK_COUNT = 100;
+ constexpr auto CRYPTFS_HW_CREATE_KEY_FAILED = -7;
+ constexpr auto CRYPTFS_HW_WIPE_KEY_FAILED = -8;
+ constexpr auto CRYPTFS_HW_UPDATE_KEY_FAILED = -9;

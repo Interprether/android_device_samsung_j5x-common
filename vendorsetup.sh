@@ -25,4 +25,7 @@
     apply_local_patch "$top/system/apex" "$patch_dir/apexer.py.patch"
     apply_local_patch "$top/vendor/qcom/opensource/power" "$patch_dir/android.hardware.power-service-qti.rc.patch"
     apply_local_patch "$top/vendor/qcom/opensource/power" "$patch_dir/power-8916.c.patch"
+    apply_local_patch "$top/hardware/lineage/interfaces/cryptfshw" "$patch_dir/cryptfshw-Types.h.patch"
+    apply_local_patch "$top/vendor/qcom/opensource/cryptfs_hw" "$patch_dir/cryptfs_hw.cpp.patch"
+
 )
